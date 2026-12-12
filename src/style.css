@@ -1687,3 +1687,24 @@ button:focus-visible,
   top: 1rem;
   right: 1rem;
 }
+
+/* Écran étroit : le titre passe sur sa ligne, sous les boutons, pour rester lisible. */
+@media (max-width: 30rem) {
+  .list-header {
+    flex-wrap: wrap;
+  }
+
+  .list-header #btn-home {
+    margin-right: auto;
+  }
+
+  .list-header h1 {
+    order: 1;
+    flex: 1 0 100%;
+  }
+}
+
+/* Contraste élevé : la fenêtre se détache du fond par un trait. */
+:root[data-high-contrast] .modal {
+  border: 2px solid var(--border);
+}
