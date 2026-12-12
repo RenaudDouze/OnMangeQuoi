@@ -83,8 +83,8 @@ Cloudflare fait tourner le Worker et le Durable Object localement.
 npm run deploy
 ```
 
-Ceci build le front (`vite build`) puis déploie avec `wrangler deploy`. Il
-faut être connecté à un compte Cloudflare (`npx wrangler login` la première
+Ceci build le front (`vite build`) puis déploie avec `cf deploy --prebuilt`. Il
+faut être connecté à un compte Cloudflare (`npx cf auth login` la première
 fois).
 
 En CI, `.github/workflows/deploy.yml` fait ce déploiement automatiquement à
@@ -95,7 +95,7 @@ chaque `CI` réussie sur `main`. Il lui faut deux secrets du dépôt
   et Workers Routes:Edit (créable sur
   [dash.cloudflare.com/profile/api-tokens](https://dash.cloudflare.com/profile/api-tokens)).
 - `CLOUDFLARE_ACCOUNT_ID` — visible dans l'URL du dashboard Cloudflare ou via
-  `npx wrangler whoami`.
+  `npx cf auth whoami`.
 
 Une fois le premier déploiement fait (URL `*.workers.dev` connue, ou domaine
 personnalisé), renseigne aussi la variable de dépôt `DEPLOY_URL` (Settings →
@@ -133,7 +133,7 @@ shared/            Types partagés entre le Worker et le client
 src/                Application front (vue Accueil / vue Liste)
 e2e/                Tests fonctionnels Playwright (parcours principal, sync
                     temps réel multi-appareils)
-wrangler.json       Configuration Cloudflare (Durable Object, assets SPA,
+cloudflare.config.ts  Configuration Cloudflare (Durable Object, assets SPA,
                     bucket R2, limiteurs de débit)
 ```
 

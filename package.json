@@ -7,7 +7,7 @@
     "dev": "vite dev",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "npm run build && cf deploy --prebuilt",
     "lint": "oxlint --deny-warnings && depcruise src worker shared",
     "typecheck": "tsc --noEmit -p tsconfig.worker.json && tsc --noEmit -p tsconfig.client.json",
     "test": "vitest run",
@@ -15,11 +15,11 @@
     "test:coverage": "vitest run --coverage",
     "test:mutation": "stryker run",
     "test:e2e": "playwright test",
-    "cf-typegen": "wrangler types"
+    "cf-typegen": "cf workers types"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@cloudflare/vite-plugin": "^1.72.1",
+    "@cloudflare/vite-plugin": "^2.0.3",
     "@cloudflare/workers-types": "^5.20261115.1",
     "@playwright/test": "^1.65.2",
     "@stryker-mutator/core": "^10.1.1",
@@ -27,14 +27,14 @@
     "@types/qrcode": "^1.5.6",
     "@types/sortablejs": "^1.15.9",
     "@vitest/coverage-v8": "^5.1.2",
+    "cf": "^1.1.0",
     "dependency-cruiser": "^18.9.0",
     "jsdom": "^31.0.1",
     "oxlint": "^1.96.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^5.0.5",
-    "wrangler": "^4.162.0"
+    "vitest": "^5.0.5"
   },
   "overrides": {
     "sharp": "^0.35.4",

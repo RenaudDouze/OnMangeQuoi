@@ -16,7 +16,7 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:5173",
     trace: "on-first-retry",
-    // Les limiteurs de débit du Worker (wrangler.json → ratelimits) sont
+    // Les limiteurs de débit du Worker (cloudflare.config.ts → rateLimit) sont
     // indexés par CF-Connecting-IP et restent actifs sous `vite dev`, où
     // toutes les requêtes partagent la même IP locale : la suite crée plus
     // de 30 listes, au-delà de CREATE_LIST_RATE_LIMITER (30/min), et les
