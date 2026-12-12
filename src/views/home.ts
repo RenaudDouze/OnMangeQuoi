@@ -38,6 +38,7 @@ export function mountHomeView(root: HTMLElement, navigate: (path: string) => voi
     const a11yEnabled = getAccessibilityPreference();
     root.innerHTML = `
       <div class="home">
+        <a class="monogram" href="https://www.douzeensemble.fr/"><img src="${import.meta.env.BASE_URL}monogramme.svg" width="64" height="64" alt="Site douzeEnsemble" /></a>
         <button type="button" class="icon-btn a11y-toggle" id="a11y-toggle" aria-pressed="${a11yEnabled}" aria-label="Mode accessibilité : ${a11yEnabled ? "activé" : "désactivé"}" title="Mode accessibilité (texte et zones plus grands, contraste renforcé, animations réduites)">
           ${icons.accessibility}
         </button>
