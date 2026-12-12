@@ -22,6 +22,7 @@ import { getNotificationPreference, setNotificationPreference } from "../lib/not
 import { diffForNotifications, type NotificationEvent } from "../lib/notificationDiff";
 import { uid } from "../lib/id";
 import { escapeHtml, onActivate, trapFocus } from "../lib/dom";
+import { openPreferencesModal, preferencesButtonHtml } from "../components/preferencesModal";
 import { startEdit } from "../lib/editable";
 import { wireConfirmClick } from "../lib/confirmClick";
 import { icons } from "../lib/icons";
@@ -613,6 +614,7 @@ function layoutHtml(state: ListState): string {
         <button type="button" class="icon-btn" id="btn-home" aria-label="Retour à l'accueil">${icons.back}</button>
         <h1 id="list-title" role="button" tabindex="0">${escapeHtml(state.name)}</h1>
         <span class="conn-dot" id="conn-dot" title="Connexion…"></span>
+        ${preferencesButtonHtml()}
         <button type="button" class="icon-btn" id="menu-toggle-btn" aria-label="Menu" aria-expanded="false">${icons.more}</button>
       </header>
       <div class="action-menu" id="action-menu" hidden>
@@ -849,6 +851,7 @@ export function mountListView(root: HTMLElement, code: string, navigate: (path: 
     root.querySelector("#btn-home")!.addEventListener("click", () => navigate("/"));
 
     const actionMenu = root.querySelector("#action-menu") as HTMLElement;
+    root.querySelector("[data-preferences]")!.addEventListener("click", openPreferencesModal);
     const menuToggleBtn = root.querySelector("#menu-toggle-btn") as HTMLButtonElement;
     menuToggleBtn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -1088,7 +1091,7 @@ export function mountListView(root: HTMLElement, code: string, navigate: (path: 
   }
 
   /** Case "Notifications" du menu d'actions : contrairement au thème ou au
-   * mode accessibilité (préférences globales, voir home.ts), propre à
+   * réglages d'accessibilité (préférences globales, voir preferencesModal.ts), propre à
    * chaque liste ouverte plutôt qu'à l'appareil entier — s'active donc
    * depuis la liste elle-même, où la demande de permission au navigateur a
    * un contexte clair. Ne fonctionne que tant qu'un onglet de cette liste
@@ -1177,12 +1180,12 @@ export function mountListView(root: HTMLElement, code: string, navigate: (path: 
    * corrige) l'affichage, comme pour le reste de l'app. */
   function wireMealList(): void {
     const listEl = root.querySelector("#meal-list") as HTMLElement;
-    // Pas d'animation de repositionnement en mode accessibilité (voir
-    // src/lib/a11y.ts) ni si le système demande de réduire les animations :
+    // Pas d'animation de repositionnement quand les animations sont réduites (voir
+    // src/lib/accessibilityPreference.ts) ni si le système demande de réduire les animations :
     // SortableJS n'a pas d'option "prefers-reduced-motion" native, donc on
     // vérifie les deux nous-mêmes.
     const reduceMotion =
-      document.documentElement.hasAttribute("data-a11y") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.documentElement.hasAttribute("data-reduce-motion") || matchMedia("(prefers-reduced-motion: reduce)").matches;
     sortable = new Sortable(listEl, {
       handle: ".drag-handle",
       draggable: ".meal-card",

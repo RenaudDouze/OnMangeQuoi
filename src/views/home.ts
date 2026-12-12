@@ -3,12 +3,9 @@ import { getRecentLists, forgetRecentList, touchRecentList } from "../lib/storag
 import { escapeHtml } from "../lib/dom";
 import { APP_VERSION } from "../lib/appVersion";
 import { icons } from "../lib/icons";
-import { cycleThemePreference, getThemePreference, themeLabel, type ThemePreference } from "../lib/theme";
-import { getAccessibilityPreference, setAccessibilityPreference } from "../lib/accessibilityPreference";
+import { openPreferencesModal, preferencesButtonHtml } from "../components/preferencesModal";
 import { decodeSnapshotFromParam } from "../lib/compactShare";
 import { MAX_LIST_NAME_LENGTH } from "../../shared/types";
-
-const THEME_ICON: Record<ThemePreference, string> = { system: icons.themeAuto, light: icons.sun, dark: icons.moon };
 
 export function mountHomeView(root: HTMLElement, navigate: (path: string) => void): () => void {
   // Lien/QR de partage figé (voir src/lib/compactShare.ts et le bouton
@@ -34,17 +31,10 @@ export function mountHomeView(root: HTMLElement, navigate: (path: string) => voi
 
   function render(): void {
     const recents = getRecentLists();
-    const theme = getThemePreference();
-    const a11yEnabled = getAccessibilityPreference();
     root.innerHTML = `
       <div class="home">
         <a class="monogram" href="https://www.douzeensemble.fr/"><img src="${import.meta.env.BASE_URL}monogramme.svg" width="64" height="64" alt="Site douzeEnsemble" /></a>
-        <button type="button" class="icon-btn a11y-toggle" id="a11y-toggle" aria-pressed="${a11yEnabled}" aria-label="Mode accessibilité : ${a11yEnabled ? "activé" : "désactivé"}" title="Mode accessibilité (texte et zones plus grands, contraste renforcé, animations réduites)">
-          ${icons.accessibility}
-        </button>
-        <button type="button" class="icon-btn theme-toggle" id="theme-toggle" aria-label="Thème : ${themeLabel(theme)}" title="Thème : ${themeLabel(theme)}">
-          ${THEME_ICON[theme]}
-        </button>
+        ${preferencesButtonHtml()}
         <header class="home-header">
           <div class="logo">${icons.bowl}</div>
           <h1>OnMangeQuoi</h1>
@@ -99,15 +89,7 @@ export function mountHomeView(root: HTMLElement, navigate: (path: string) => voi
       </div>
     `;
 
-    root.querySelector("#theme-toggle")!.addEventListener("click", () => {
-      cycleThemePreference();
-      render();
-    });
-
-    root.querySelector("#a11y-toggle")!.addEventListener("click", () => {
-      setAccessibilityPreference(!a11yEnabled);
-      render();
-    });
+    root.querySelector("[data-preferences]")!.addEventListener("click", openPreferencesModal);
 
     root.querySelector("#create-form")!.addEventListener("submit", async (e) => {
       e.preventDefault();
