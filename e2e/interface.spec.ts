@@ -4,13 +4,15 @@ test("le thème choisi persiste après un rechargement", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).not.toHaveAttribute("data-theme", /.+/);
 
-  await page.click("#theme-toggle");
+  await page.click("[data-preferences]");
+  await page.getByRole("radio", { name: "Clair" }).check();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
-  await page.click("#theme-toggle");
+  await page.click("[data-preferences]");
+  await page.getByRole("radio", { name: "Sombre" }).check();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
@@ -24,27 +26,26 @@ test("le mode « réduire les animations » du système désactive les animation
   await page.fill("#add-title", "Tartiflette");
   await page.click("#add-form button[type=submit]");
   await expect(page.locator(".meal-title")).toHaveText("Tartiflette");
-  await expect(page.locator("html")).not.toHaveAttribute("data-a11y");
+  await expect(page.locator("html")).not.toHaveAttribute("data-reduce-motion");
 
   const transition = await page.locator(".meal-toggle svg").evaluate((el) => getComputedStyle(el).transitionDuration);
   expect(transition).toBe("0s");
 });
 
-test("le mode accessibilité s'active, persiste après un rechargement, et se désactive", async ({ page }) => {
+test("les réglages d'accessibilité s'activent séparément et persistent après un rechargement", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("html")).not.toHaveAttribute("data-a11y");
-  await expect(page.locator("#a11y-toggle")).toHaveAttribute("aria-pressed", "false");
-
-  await page.click("#a11y-toggle");
-  await expect(page.locator("html")).toHaveAttribute("data-a11y", "");
-  await expect(page.locator("#a11y-toggle")).toHaveAttribute("aria-pressed", "true");
+  const html = page.locator("html");
+  await page.click("[data-preferences]");
+  await page.getByRole("checkbox", { name: "Texte plus grand" }).check();
+  await expect(html).toHaveAttribute("data-large-text", "");
+  await expect(html).not.toHaveAttribute("data-high-contrast");
 
   await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-a11y", "");
+  await expect(html).toHaveAttribute("data-large-text", "");
 
-  await page.click("#a11y-toggle");
-  await expect(page.locator("html")).not.toHaveAttribute("data-a11y");
-  await expect(page.locator("#a11y-toggle")).toHaveAttribute("aria-pressed", "false");
+  await page.click("[data-preferences]");
+  await page.getByRole("checkbox", { name: "Texte plus grand" }).uncheck();
+  await expect(html).not.toHaveAttribute("data-large-text");
 });
 
 test("supprimer un repas part immédiatement mais propose 5s pour annuler", async ({ page }) => {

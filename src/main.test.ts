@@ -69,7 +69,7 @@ describe("main (bootstrap applicatif)", () => {
     localStorage.setItem("omq:a11y", "true");
     await boot("/");
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
-    expect(document.documentElement.hasAttribute("data-a11y")).toBe(true);
+    for (const attr of ["data-large-text", "data-high-contrast", "data-reduce-motion"]) expect(document.documentElement.hasAttribute(attr)).toBe(true);
   });
 
   it("monte l'accueil sur « / »", async () => {

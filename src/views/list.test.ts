@@ -122,6 +122,12 @@ function sampleState(overrides: Partial<ListState> = {}): ListState {
 }
 const archived = (overrides: Partial<Meal> = {}) => makeMeal({ status: "fait", doneAt: 1_700_000_000_000, ...overrides });
 
+const openPreferencesModal = vi.fn();
+vi.mock("../components/preferencesModal", async (original) => ({
+  ...(await original<typeof import("../components/preferencesModal")>()),
+  openPreferencesModal: () => openPreferencesModal(),
+}));
+
 describe("mountListView", () => {
   let root: HTMLElement;
   let navigate: ReturnType<typeof vi.fn<(path: string) => void>>;
@@ -131,7 +137,7 @@ describe("mountListView", () => {
     vi.useFakeTimers();
     localStorage.clear();
     document.body.innerHTML = "";
-    document.documentElement.removeAttribute("data-a11y");
+    document.documentElement.removeAttribute("data-reduce-motion");
     root = document.createElement("div");
     document.body.appendChild(root);
     navigate = vi.fn<(path: string) => void>();
@@ -2071,12 +2077,18 @@ describe("mountListView", () => {
       expect(s.opts.animation).toBe(150);
     });
 
-    it("pas d'animation en mode accessibilité ni si le système réduit les animations", async () => {
-      document.documentElement.setAttribute("data-a11y", "");
+    it("le bouton des réglages, dans l'en-tête, ouvre le panneau", async () => {
+      await mount();
+      (root.querySelector(".list-header [data-preferences]") as HTMLElement).click();
+      expect(openPreferencesModal).toHaveBeenCalledOnce();
+    });
+
+    it("pas d'animation quand elles sont réduites ni si le système réduit les animations", async () => {
+      document.documentElement.setAttribute("data-reduce-motion", "");
       await mount();
       expect(sortable().opts.animation).toBe(0);
       cleanup?.();
-      document.documentElement.removeAttribute("data-a11y");
+      document.documentElement.removeAttribute("data-reduce-motion");
       vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: true }));
       document.body.innerHTML = "";
       root = document.createElement("div");

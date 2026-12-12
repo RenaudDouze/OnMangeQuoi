@@ -33,6 +33,12 @@ const stray = (selector: string) =>
       .map((n) => n.textContent),
   );
 
+const openPreferencesModal = vi.fn();
+vi.mock("../components/preferencesModal", async (original) => ({
+  ...(await original<typeof import("../components/preferencesModal")>()),
+  openPreferencesModal: () => openPreferencesModal(),
+}));
+
 describe("mountHomeView", () => {
   let root: HTMLElement;
   let navigate: ReturnType<typeof vi.fn<(path: string) => void>>;
@@ -56,7 +62,7 @@ describe("mountHomeView", () => {
   beforeEach(() => {
     localStorage.clear();
     document.documentElement.removeAttribute("data-theme");
-    document.documentElement.removeAttribute("data-a11y");
+    document.documentElement.removeAttribute("data-large-text");
     document.body.innerHTML = "";
     root = document.createElement("div");
     document.body.appendChild(root);
@@ -129,38 +135,13 @@ describe("mountHomeView", () => {
     });
   });
 
-  describe("thème et accessibilité", () => {
-    it("le bouton de thème affiche l'icône du thème courant et cycle", () => {
-      const labels: string[] = [];
-      for (const [theme, label] of [["system", "Auto"], ["light", "Clair"], ["dark", "Sombre"]] as const) {
-        localStorage.setItem("omq:theme", theme);
-        mount();
-        const btn = root.querySelector("#theme-toggle")!;
-        expect(btn.getAttribute("aria-label")).toBe(`Thème : ${label}`);
-        expect(btn.getAttribute("title")).toBe(`Thème : ${label}`);
-        expect(btn.querySelector("svg")).not.toBeNull();
-        labels.push(btn.innerHTML.replace(/\s+/g, " "));
-      }
-      expect(new Set(labels).size).toBe(3);
-      localStorage.setItem("omq:theme", "system");
-      mount();
-      (root.querySelector("#theme-toggle") as HTMLElement).click();
-      expect(root.querySelector("#theme-toggle")!.getAttribute("aria-label")).toBe("Thème : Clair");
-    });
-
-    it("le mode accessibilité : état affiché, bascule, persistance et application", () => {
-      mount();
-      const btn = () => root.querySelector("#a11y-toggle") as HTMLElement;
-      expect(btn().getAttribute("aria-pressed")).toBe("false");
-      expect(btn().getAttribute("aria-label")).toBe("Mode accessibilité : désactivé");
-      btn().click();
-      expect(btn().getAttribute("aria-pressed")).toBe("true");
-      expect(btn().getAttribute("aria-label")).toBe("Mode accessibilité : activé");
-      expect(localStorage.getItem("omq:a11y")).toBe("true");
-      expect(document.documentElement.hasAttribute("data-a11y")).toBe(true);
-      btn().click();
-      expect(btn().getAttribute("aria-pressed")).toBe("false");
-      expect(document.documentElement.hasAttribute("data-a11y")).toBe(false);
+  describe("réglages", () => {
+    it("le bouton des réglages ouvre le panneau", () => {
+      mountHomeView(root, navigate);
+      const btn = root.querySelector("[data-preferences]") as HTMLButtonElement;
+      expect(btn.getAttribute("aria-label")).toBe("Apparence et accessibilité");
+      btn.click();
+      expect(openPreferencesModal).toHaveBeenCalledTimes(1);
     });
   });
 

@@ -92,7 +92,7 @@ An *equivalent* mutant (the mutated code behaves identically) is fixed by simpli
 
 ### Preferences (theme, accessibility)
 
-Both `src/lib/theme.ts` and `src/lib/a11y.ts` follow the same shape: a value persisted to `localStorage`, applied by setting/removing an attribute on `document.documentElement` (`data-theme`, `data-a11y`), with every actual consequence expressed in `style.css` selectors keyed off that attribute — never in JS beyond the toggle itself. Follow this pattern for any new global, persisted UI preference.
+One top-right button on every screen opens the single « Apparence et accessibilité » panel (`src/components/preferencesModal.ts`). Both `src/lib/theme.ts` and `src/lib/accessibilityPreference.ts` follow the same shape: a value persisted to `localStorage`, applied by setting/removing an attribute on `document.documentElement` (`data-theme`, `data-large-text`, `data-high-contrast`, `data-reduce-motion`), with every actual consequence expressed in `style.css` selectors keyed off that attribute — never in JS beyond the toggle itself. Follow this pattern for any new global, persisted UI preference.
 
 ## Documentation, versioning and architecture rules
 

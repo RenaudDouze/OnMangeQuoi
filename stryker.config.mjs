@@ -28,6 +28,7 @@ export const targets = {
   'src/lib/storage.ts': ['src/lib/storage.test.ts'],
   'src/lib/updatePrompt.ts': ['src/lib/updatePrompt.test.ts'],
   'src/lib/syncWorker.ts': ['src/lib/syncWorker.test.ts'],
+  'src/components/preferencesModal.ts': ['src/components/preferencesModal.test.ts'],
   'src/lib/theme.ts': ['src/lib/theme.test.ts'],
   'src/lib/ws.ts': ['src/lib/ws.test.ts'],
   'src/components/pwaBanner.ts': ['src/components/pwaBanner.test.ts'],

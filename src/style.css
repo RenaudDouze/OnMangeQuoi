@@ -39,17 +39,15 @@
   color-scheme: dark;
 }
 
-/* Mode accessibilité (voir src/lib/a11y.ts) : texte et zones cliquables plus
-   grands, contraste renforcé, animations réduites. Le changement de taille
-   de police racine suffit à agrandir la quasi-totalité de l'app (texte,
-   icônes, marges des icon-btn/btn) puisque tout y est déjà exprimé en
-   rem/em plutôt qu'en pixels fixes. */
-:root[data-a11y] {
+/* Accessibilité : trois réglages indépendants (voir
+   src/lib/accessibilityPreference.ts). Tout est en rem/em : grandir la
+   police racine agrandit texte, icônes et zones cliquables. */
+:root[data-large-text] {
   font-size: 118.75%;
 }
 
 /* Contraste élevé : noir sur blanc ou blanc sur noir selon le thème. */
-:root[data-a11y] {
+:root[data-high-contrast] {
   --bg: light-dark(#ffffff, #000000);
   --surface: var(--bg);
   --text: light-dark(#000000, #ffffff);
@@ -58,23 +56,24 @@
   --primary: light-dark(#45570a, #abb97b);
 }
 
-[data-a11y] input:focus,
-[data-a11y] select:focus,
-[data-a11y] textarea:focus,
-[data-a11y] button:focus-visible,
-[data-a11y] .meal-title:focus-visible,
-[data-a11y] .meal-source:focus-visible,
-[data-a11y] #list-title:focus-visible {
+[data-high-contrast] input:focus,
+[data-high-contrast] select:focus,
+[data-high-contrast] textarea:focus,
+[data-high-contrast] button:focus-visible,
+[data-high-contrast] .meal-title:focus-visible,
+[data-high-contrast] .meal-source:focus-visible,
+[data-high-contrast] #list-title:focus-visible {
   outline-width: 3px;
 }
 
-[data-a11y] .meal-toggle svg,
-[data-a11y] .spinner {
+:root[data-reduce-motion] *,
+:root[data-reduce-motion] *::before,
+:root[data-reduce-motion] *::after {
   animation: none !important;
   transition: none !important;
 }
 
-/* Contrairement au bloc [data-a11y] ci-dessus (bascule propre à l'app), ceci
+/* Contrairement au réglage de l'application ci-dessus, ceci
    s'applique indépendamment du réglage du système d'exploitation : quelqu'un
    qui a demandé "réduire les animations" au niveau système ne doit pas avoir
    à (re)découvrir le bouton dédié de l'app pour en bénéficier ici aussi. */
@@ -270,40 +269,6 @@ button:focus-visible,
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-}
-
-/* Préférences en bas à droite, communes à la famille. */
-.theme-toggle,
-.a11y-toggle {
-  position: fixed;
-  right: 1rem;
-  bottom: calc(1rem + env(safe-area-inset-bottom));
-  z-index: 5;
-}
-
-.a11y-toggle {
-  right: 4.25rem;
-}
-
-/* Bouton rond des préférences, commun à la famille : 44 px. */
-.icon-btn.theme-toggle,
-.icon-btn.a11y-toggle {
-  font-size: 1.2rem;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 2px solid var(--border);
-  border-radius: 50%;
-  background: var(--surface);
-}
-
-.icon-btn.theme-toggle:hover,
-.icon-btn.a11y-toggle:hover {
-  border-color: var(--primary);
-}
-
-.icon-btn.a11y-toggle[aria-pressed="true"] {
-  border-color: var(--primary);
-  background: color-mix(in srgb, var(--accent) 22%, var(--surface));
 }
 
 /* Monogramme douzeEnsemble, lien vers le site. */
@@ -920,8 +885,8 @@ button:focus-visible,
 /* Repère de statut/note visible carte repliée (voir statusBadge dans
    mealCardHtml) : le liséré de couleur du bord (.meal-card[data-status]/
    [data-note]) seul s'est révélé insuffisant, un emoji distinct par valeur
-   se distingue mieux d'un coup d'œil, y compris en mode accessibilité
-   (agrandi comme le reste du texte, voir :root[data-a11y]) ou pour les
+   se distingue mieux d'un coup d'œil, y compris avec le texte agrandi
+   (voir :root[data-large-text]) ou pour les
    personnes daltoniennes. */
 .meal-status-badge {
   align-self: center;
@@ -1615,4 +1580,110 @@ button:focus-visible,
   text-align: center;
   font-size: 0.75rem;
   color: var(--text-muted, inherit);
+}
+
+.accessibility-options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.accessibility-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.6em 0.4em;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.accessibility-option:hover {
+  background: var(--checked-bg);
+}
+
+.accessibility-option input {
+  margin-top: 0.3em;
+  flex-shrink: 0;
+  width: 1.2em;
+  height: 1.2em;
+  accent-color: var(--primary);
+}
+
+.accessibility-option span {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Réglages : bouton rond en haut à droite de chaque écran (famille douzeEnsemble). */
+.icon-btn.prefs-btn {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 1.2rem;
+}
+
+.icon-btn.prefs-btn:hover,
+.icon-btn.prefs-btn:focus-visible {
+  border-color: var(--primary);
+}
+
+.theme-segments {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25rem;
+  margin: 0 0 0.75rem;
+  padding: 0.2rem;
+  border: 1px solid var(--border);
+  border-radius: 2rem;
+}
+
+.theme-segments legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.theme-segment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  border-radius: 2rem;
+  cursor: pointer;
+}
+
+/* La radio reste là pour le clavier et les lecteurs d'écran : elle couvre le segment, sans se voir. */
+.theme-segment input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.theme-segment:has(input:checked) {
+  background: var(--primary);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.theme-segment:has(input:focus-visible) {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.home > .prefs-btn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
 }
