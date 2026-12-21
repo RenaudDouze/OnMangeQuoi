@@ -15,6 +15,7 @@ import {
   ALLOWED_IMAGE_TYPES,
 } from "../../shared/types";
 import { ListConnection } from "../lib/ws";
+import { unconfirmedAlerts } from "../components/unconfirmedAlerts";
 import { ApiError, fetchListState, uploadMealImage, deleteMealImage, mealImageUrl } from "../lib/http";
 import { cacheListState, getCachedListState, touchRecentList } from "../lib/storage";
 import { getSortByStatus, setSortByStatus } from "../lib/sortPreference";
@@ -756,6 +757,8 @@ export function mountListView(root: HTMLElement, code: string, navigate: (path: 
   conn.onState(onStateUpdate);
   conn.onConnectionChange(updateConnDot);
   conn.onError((message) => showToast(message));
+  const alerts = unconfirmedAlerts(conn);
+  document.body.appendChild(alerts);
 
   (async () => {
     try {
@@ -1802,5 +1805,6 @@ export function mountListView(root: HTMLElement, code: string, navigate: (path: 
     conn.disconnect();
     document.removeEventListener("click", onDocumentClick!);
     document.getElementById("list-toast")?.remove();
+    alerts.remove();
   };
 }

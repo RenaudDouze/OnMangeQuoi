@@ -1323,6 +1323,41 @@ button:focus-visible,
   max-width: calc(100vw - 2rem);
 }
 
+/* DATA-03 : au-dessus du toast, pour que les deux restent lisibles ensemble. */
+.unconfirmed-alerts {
+  position: fixed;
+  left: 50%;
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 21;
+  max-width: calc(100vw - 2rem);
+}
+
+.unconfirmed-alerts p {
+  margin: 0;
+  background: var(--text);
+  color: var(--bg);
+  border-radius: 10px;
+  padding: 0.7em 1em;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  box-shadow: var(--shadow);
+}
+
+.unconfirmed-alerts button {
+  background: transparent;
+  border: 1px solid var(--bg);
+  color: var(--bg);
+  border-radius: 8px;
+  padding: 0.3em 0.7em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
 .list-toast button {
   background: transparent;
   border: 1px solid var(--bg);

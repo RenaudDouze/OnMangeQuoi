@@ -31,6 +31,8 @@ export const targets = {
   'src/components/preferencesModal.ts': ['src/components/preferencesModal.test.ts'],
   'src/lib/theme.ts': ['src/lib/theme.test.ts'],
   'src/lib/ws.ts': ['src/lib/ws.test.ts'],
+  'src/lib/expectation.ts': ['src/lib/expectation.test.ts'],
+  'src/components/unconfirmedAlerts.ts': ['src/components/unconfirmedAlerts.test.ts'],
   'src/components/pwaBanner.ts': ['src/components/pwaBanner.test.ts'],
   'src/main.ts': ['src/main.test.ts'],
   'src/views/home.ts': ['src/views/home.test.ts'],
@@ -44,7 +46,7 @@ export const targets = {
   'src/views/list.ts:1191-1360': ['src/views/list.test.ts'],
   'src/views/list.ts:1361-1530': ['src/views/list.test.ts'],
   'src/views/list.ts:1531-1700': ['src/views/list.test.ts'],
-  'src/views/list.ts:1701-1803': ['src/views/list.test.ts'],
+  'src/views/list.ts:1701-1810': ['src/views/list.test.ts'],
 };
 
 const selected = process.env.MUTATE ? process.env.MUTATE.split(",") : Object.keys(targets);

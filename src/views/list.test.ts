@@ -13,7 +13,7 @@ const { FakeListConnection, fakeConnectionInstances, FakeApiError } = vi.hoisted
     send = vi.fn();
     connect = vi.fn();
     disconnect = vi.fn();
-    private l: Record<string, Listener<unknown>[]> = { state: [], error: [], conn: [] };
+    private l: Record<string, Listener<unknown>[]> = { state: [], error: [], conn: [], unconfirmed: [], confirmed: [] };
     constructor(public code: string) {
       instances.push(this);
     }
@@ -27,6 +27,14 @@ const { FakeListConnection, fakeConnectionInstances, FakeApiError } = vi.hoisted
     }
     onConnectionChange(fn: Listener<unknown>) {
       this.l.conn.push(fn);
+      return () => {};
+    }
+    onUnconfirmed(fn: Listener<unknown>) {
+      this.l.unconfirmed.push(fn);
+      return () => {};
+    }
+    onConfirmed(fn: Listener<unknown>) {
+      this.l.confirmed.push(fn);
       return () => {};
     }
     emit(kind: string, value: unknown) {
@@ -293,6 +301,21 @@ describe("mountListView", () => {
       const c = await mount();
       root.innerHTML = "<div>autre</div>";
       expect(() => c.emit("conn", true)).not.toThrow();
+    });
+
+    it("une donnée non enregistrée s'affiche en alerte avec « Renvoyer », retirée au nettoyage", async () => {
+      const c = await mount();
+      const retry = vi.fn();
+      c.emit("unconfirmed", { key: "renameList", label: "Le nom de la liste n'a pas été enregistré.", retry });
+      const alert = document.querySelector(".unconfirmed-alerts p")!;
+      expect(alert.getAttribute("role")).toBe("alert");
+      (alert.querySelector("button") as HTMLButtonElement).click();
+      expect(retry).toHaveBeenCalledTimes(1);
+      c.emit("confirmed", "renameList");
+      expect(document.querySelector(".unconfirmed-alerts p")).toBeNull();
+      cleanup!();
+      cleanup = undefined;
+      expect(document.querySelector(".unconfirmed-alerts")).toBeNull();
     });
 
     it("une erreur du serveur s'affiche en toast", async () => {
