@@ -8,6 +8,7 @@ Le détail de la philosophie de test et de la CI est dans `CLAUDE.md` ; ce fichi
 - Ajouter un test à côté du fichier modifié ; couverture et mutation restent à 100 %.
 - Garder la logique dans des fonctions pures, la coque (DOM, réseau, stockage) la plus fine possible.
 - Un nouveau module s'ajoute aux `targets` de `stryker.config.mjs`.
+- Tout nouveau message d'écriture a son attente dans `src/lib/expectation.ts` (DATA-03) : sans la donnée dans l'état suivant, l'utilisateur est prévenu et peut renvoyer.
 
 ## À éviter
 
