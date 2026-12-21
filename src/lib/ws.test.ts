@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CONFIRM_MS, ListConnection } from "./ws";
-import type { ListState } from "../../shared/types";
+import type { ListState, Meal } from "../../shared/types";
 import type { ClientMessage } from "../../shared/types";
 
 type Listener = (event?: { data?: string }) => void;
@@ -272,7 +272,7 @@ describe("ListConnection", () => {
 });
 
 describe("contrôle de la donnée enregistrée (DATA-03)", () => {
-  const meal = (over: object = {}) => ({ id: "m1", title: "Pâtes", status: "idee", note: null, source: "", comment: "", order: 0, createdAt: 0, updatedAt: 0, doneAt: null, images: [], prepTime: null, plannedDate: null, later: false, ...over });
+  const meal = (over: Partial<Meal> = {}): Meal => ({ id: "m1", title: "Pâtes", status: "idee", note: null, source: "", comment: "", order: 0, createdAt: 0, updatedAt: 0, doneAt: null, images: [], prepTime: null, plannedDate: null, later: false, ...over });
   const state = (over: Partial<ListState> = {}): ListState => ({ code: "ABCDEF", name: "Courses", meals: [], archive: [], createdAt: 0, updatedAt: 0, ...over });
   const ADD: ClientMessage = { type: "addMeal", id: "m1", title: "Pâtes" };
   const emit = (s: ListState) => latest().message({ type: "state", state: s });
